@@ -11,21 +11,20 @@ public class SymbolTable {
         }
 
         for (Lexeme lex : lexemes) {
-            if (lex == null || lex.text == null || lex.text.trim().isEmpty()) {
+            if (lex == null || lex.text == null || lex.text.isEmpty()) {
                 continue;
             }
 
-            TenorLexer.TokenType type = TenorLexer.getTokenType(lex);
-
-            if (type == TenorLexer.TokenType.NEWLINE_DLM
-                || type == TenorLexer.TokenType.INDENT_DLM
-                || type == TenorLexer.TokenType.DEDENT_DLM
-                || type == TenorLexer.TokenType.COMMENT) {
+            if (TenorLexer.getTokenType(lex) == TenorLexer.TokenType.COMMENT) {
                 continue;
             }
 
             tableEntries.add(lex);
         }
+    }
+
+    public void clear() {
+        tableEntries.clear();
     }
 
     public List<Lexeme> getEntries() {

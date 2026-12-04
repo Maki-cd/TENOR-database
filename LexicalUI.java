@@ -103,20 +103,7 @@ public class LexicalUI extends JFrame {
         inputScroll.setBorder(BorderFactory.createEmptyBorder());
         inputScroll.getViewport().setBackground(Color.WHITE);
 
-        JPanel sourceWrapper = new JPanel(new BorderLayout());
-        sourceWrapper.setBackground(Color.WHITE);
-        sourceWrapper.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(COLOR_GREEN, 2),
-            new EmptyBorder(10, 10, 10, 10)
-        ));
-
-        JLabel sourceHeader = new JLabel("SOURCE CODE");
-        sourceHeader.setFont(new Font(FONT_FAMILY, Font.BOLD, 14));
-        sourceHeader.setForeground(COLOR_GREEN);
-        sourceHeader.setBorder(new EmptyBorder(0, 0, 10, 0));
-
-        sourceWrapper.add(sourceHeader, BorderLayout.NORTH);
-        sourceWrapper.add(inputScroll, BorderLayout.CENTER);
+        JPanel sourceWrapper = createSectionPanel("SOURCE CODE", inputScroll);
 
         String[] columnNames = {"Line and Column Number", "Lexemes", "Tokens"};
         tableModel = new DefaultTableModel(columnNames, 0) {
@@ -167,20 +154,7 @@ public class LexicalUI extends JFrame {
         tableScroll.setBorder(BorderFactory.createEmptyBorder());
         tableScroll.getViewport().setBackground(new Color(245, 245, 245));
 
-        JPanel tableWrapper = new JPanel(new BorderLayout());
-        tableWrapper.setBackground(Color.WHITE);
-        tableWrapper.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(COLOR_GREEN, 2),
-            new EmptyBorder(10, 10, 10, 10)
-        ));
-
-        JLabel tableHeaderLabel = new JLabel("SYMBOL TABLE");
-        tableHeaderLabel.setFont(new Font(FONT_FAMILY, Font.BOLD, 14));
-        tableHeaderLabel.setForeground(COLOR_GREEN);
-        tableHeaderLabel.setBorder(new EmptyBorder(0, 0, 10, 0));
-
-        tableWrapper.add(tableHeaderLabel, BorderLayout.NORTH);
-        tableWrapper.add(tableScroll, BorderLayout.CENTER);
+        JPanel tableWrapper = createSectionPanel("SYMBOL TABLE", tableScroll);
 
         centerPanel.add(sourceWrapper);
         centerPanel.add(tableWrapper);
@@ -195,6 +169,7 @@ public class LexicalUI extends JFrame {
         JButton clearButton = createStandardButton("CLEAR", COLOR_CLEAR_RED, COLOR_TEXT_DARK);
         clearButton.addActionListener(e -> {
             inputArea.setText("");
+            symbolTable.clear();
             tableModel.setRowCount(0);
         });
 
@@ -204,6 +179,24 @@ public class LexicalUI extends JFrame {
         bottomPanel.add(analyzeButton);
         bottomPanel.add(clearButton);
         add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    private JPanel createSectionPanel(String title, JComponent content) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(COLOR_GREEN, 2),
+            new EmptyBorder(10, 10, 10, 10)
+        ));
+
+        JLabel headerLabel = new JLabel(title);
+        headerLabel.setFont(new Font(FONT_FAMILY, Font.BOLD, 14));
+        headerLabel.setForeground(COLOR_GREEN);
+        headerLabel.setBorder(new EmptyBorder(0, 0, 10, 0));
+
+        panel.add(headerLabel, BorderLayout.NORTH);
+        panel.add(content, BorderLayout.CENTER);
+        return panel;
     }
 
     private JButton createStandardButton(String text, Color bg, Color fg) {
@@ -255,7 +248,8 @@ public class LexicalUI extends JFrame {
 
     private void processInput() {
         String rawText = inputArea.getText();
-        if (rawText == null || rawText.trim().isEmpty() || rawText.equals(PLACEHOLDER_TEXT)) {
+        if (rawText == null || rawText.trim().isEmpty()) {
+            symbolTable.clear();
             tableModel.setRowCount(0);
             return;
         }

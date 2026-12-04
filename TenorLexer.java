@@ -23,14 +23,13 @@ public class TenorLexer {
         // Keywords and Currency
         MATCH_KW, CASE_KW, FROM_KW, TO_KW, F_KW, CURRENCY_LITERAL,
         // Reserved Words
-        ENTITY_RW, LINK_RW, DEF_RW, LET_RW, IF_RW, ELSE_RW, FOR_RW, WHILE_RW, RETURN_RW, POLICY_RW, MANIFEST_RW, SOURCE_RW, TRACE_RW, TRY_RW, EXCEPT_RW, FINALLY_RW,
-        RAISE_RW, BREAK_RW, CONTINUE_RW, PASS_RW, WITH_RW, YIELD_RW, LAMBDA_RW, IMPORT_RW, AS_RW, DEL_RW, ASSERT_RW, VALIDATE_RW, OUTGOING_LINKS_RW, INCOMING_LINKS_RW,
-        PRINT_RW, INPUT_RW,
+        ENTITY_RW, LINK_RW, DEF_RW, LET_RW, IF_RW, ELIF_RW, ELSE_RW, FOR_RW, IN_RW, WHILE_RW, RETURN_RW, POLICY_RW, MANIFEST_RW, SOURCE_RW, TRACE_RW, TRY_RW, EXCEPT_RW,
+        FINALLY_RW, RAISE_RW, BREAK_RW, CONTINUE_RW, PASS_RW, WITH_RW, YIELD_RW, LAMBDA_RW, IMPORT_RW, AS_RW, DEL_RW, ASSERT_RW, GLOBAL_RW, NONLOCAL_RW, VALIDATE_RW,
+        OUTGOING_LINKS_RW, INCOMING_LINKS_RW, PRINT_RW, INPUT_RW,
         // Delimiters
-        LPARENTHESIS_DLM, RPARENTHESIS_DLM, LBRACKET_DLM, RBRACKET_DLM, LBRACE_DLM, RBRACE_DLM, COMMA_DLM, COLON_DLM, SEMICOLON_DLM, DOT_DLM, NEWLINE_DLM,
-        INDENT_DLM, DEDENT_DLM, QUOTE_DLM,
+        LPARENTHESIS_DLM, RPARENTHESIS_DLM, LBRACKET_DLM, RBRACKET_DLM, LBRACE_DLM, RBRACE_DLM, COMMA_DLM, COLON_DLM, SEMICOLON_DLM, DOT_DLM, QUOTE_DLM,
         // Literals and Identifiers
-        IDENTIFIER, INT_LITERAL, FLOAT_LITERAL, BOOL_LITERAL, DURATION_LITERAL, STRING_LITERAL,
+        IDENTIFIER, INT_LITERAL, FLOAT_LITERAL, BOOL_LITERAL, STRING_LITERAL,
         // Special Tokens
         COMMENT, WILDCARD, INVALID_TOKEN
     }
@@ -55,34 +54,38 @@ public class TenorLexer {
         // Reserved Words
         TOKEN_MAP.put("entity", TokenType.ENTITY_RW);
         TOKEN_MAP.put("link", TokenType.LINK_RW);
-        TOKEN_MAP.put("def", TokenType.DEF_RW) ;
+        TOKEN_MAP.put("def", TokenType.DEF_RW);
         TOKEN_MAP.put("let", TokenType.LET_RW);
         TOKEN_MAP.put("if", TokenType.IF_RW);
+        TOKEN_MAP.put("elif", TokenType.ELIF_RW);
         TOKEN_MAP.put("else", TokenType.ELSE_RW);
         TOKEN_MAP.put("for", TokenType.FOR_RW);
+        TOKEN_MAP.put("in", TokenType.IN_RW);
         TOKEN_MAP.put("while", TokenType.WHILE_RW);
-        TOKEN_MAP.put("return", TokenType.RETURN_RW) ;
+        TOKEN_MAP.put("return", TokenType.RETURN_RW);
         TOKEN_MAP.put("policy", TokenType.POLICY_RW);
         TOKEN_MAP.put("manifest", TokenType.MANIFEST_RW);
-        TOKEN_MAP.put("source", TokenType.SOURCE_RW) ;
+        TOKEN_MAP.put("source", TokenType.SOURCE_RW);
         TOKEN_MAP.put("trace", TokenType.TRACE_RW);
         TOKEN_MAP.put("try", TokenType.TRY_RW);
-        TOKEN_MAP.put("except", TokenType.EXCEPT_RW) ;
+        TOKEN_MAP.put("except", TokenType.EXCEPT_RW);
         TOKEN_MAP.put("finally", TokenType.FINALLY_RW);
         TOKEN_MAP.put("raise", TokenType.RAISE_RW);
         TOKEN_MAP.put("break", TokenType.BREAK_RW);
-        TOKEN_MAP.put ("continue", TokenType.CONTINUE_RW);
-        TOKEN_MAP .put("pass", TokenType.PASS_RW);
+        TOKEN_MAP.put("continue", TokenType.CONTINUE_RW);
+        TOKEN_MAP.put("pass", TokenType.PASS_RW);
         TOKEN_MAP.put("with", TokenType.WITH_RW);
         TOKEN_MAP.put("yield", TokenType.YIELD_RW);
-        TOKEN_MAP .put ("lambda", TokenType.LAMBDA_RW) ;
+        TOKEN_MAP.put("lambda", TokenType.LAMBDA_RW);
         TOKEN_MAP.put("import", TokenType.IMPORT_RW);
         TOKEN_MAP.put("as", TokenType.AS_RW);
         TOKEN_MAP.put("del", TokenType.DEL_RW);
         TOKEN_MAP.put("assert", TokenType.ASSERT_RW);
-        TOKEN_MAP.put("validate", TokenType.VALIDATE_RW) ;
+        TOKEN_MAP.put("global", TokenType.GLOBAL_RW);
+        TOKEN_MAP.put("nonlocal", TokenType.NONLOCAL_RW);
+        TOKEN_MAP.put("validate", TokenType.VALIDATE_RW);
         TOKEN_MAP.put("outgoing_links", TokenType.OUTGOING_LINKS_RW);
-        TOKEN_MAP.put ("incoming_links", TokenType.INCOMING_LINKS_RW);
+        TOKEN_MAP.put("incoming_links", TokenType.INCOMING_LINKS_RW);
         TOKEN_MAP.put("print", TokenType.PRINT_RW);
         TOKEN_MAP.put("input", TokenType.INPUT_RW);
         // Boolean Literals
@@ -92,12 +95,10 @@ public class TenorLexer {
         TOKEN_MAP.put("false", TokenType.BOOL_LITERAL);
         // Keywords
         TOKEN_MAP.put("match", TokenType.MATCH_KW);
-        TOKEN_MAP.put("case", TokenType.CASE_KW) ;
-        TOKEN_MAP.put("from", TokenType.FROM_KW) ;
+        TOKEN_MAP.put("case", TokenType.CASE_KW);
+        TOKEN_MAP.put("from", TokenType.FROM_KW);
         TOKEN_MAP.put("to", TokenType.TO_KW);
-        TOKEN_MAP.put("f", TokenType.F_KW);
-        TOKEN_MAP.put("F", TokenType.F_KW);
-        // Operators & Assignment
+        // Assignment Operators
         TOKEN_MAP.put("=", TokenType.ASSIGN_OP);
         TOKEN_MAP.put("+=", TokenType.ADD_ASSIGN_OP);
         TOKEN_MAP.put("-=", TokenType.SUB_ASSIGN_OP);
@@ -112,6 +113,7 @@ public class TenorLexer {
         TOKEN_MAP.put("|=", TokenType.UNION_ASSIGN_OP);
         TOKEN_MAP.put("<<=", TokenType.DSHIFTLEFT_ASSIGN_OP);
         TOKEN_MAP.put(">>=", TokenType.DSHIFTRIGHT_ASSIGN_OP);
+        // Arithmetic Operators
         TOKEN_MAP.put("+", TokenType.PLUS_OP);
         TOKEN_MAP.put("-", TokenType.MINUS_OP);
         TOKEN_MAP.put("*", TokenType.MULTIPLY_OP);
@@ -122,16 +124,20 @@ public class TenorLexer {
         TOKEN_MAP.put("&", TokenType.BPS_OP);
         TOKEN_MAP.put("^", TokenType.STEPUP_OP);
         TOKEN_MAP.put("~", TokenType.STEPDOWN_OP);
-        TOKEN_MAP.put("++", TokenType.INCREMENT_OP) ;
+        // Unary Operators
+        TOKEN_MAP.put("++", TokenType.INCREMENT_OP);
         TOKEN_MAP.put("--", TokenType.DECREMENT_OP);
+        // Temporal Operators
         TOKEN_MAP.put("<<", TokenType.DSHIFTLEFT_OP);
         TOKEN_MAP.put(">>", TokenType.DSHIFTRIGHT_OP);
-        TOKEN_MAP .put("==", TokenType.EQUALS_OP) ;
+        // Relational Operators
+        TOKEN_MAP.put("==", TokenType.EQUALS_OP);
         TOKEN_MAP.put("!=", TokenType.NOT_EQUALS_OP);
         TOKEN_MAP.put("<", TokenType.LESS_THAN_OP);
-        TOKEN_MAP .put(">", TokenType.GREATER_THAN_OP);
+        TOKEN_MAP.put(">", TokenType.GREATER_THAN_OP);
         TOKEN_MAP.put("<=", TokenType.LESSTHAN_OR_EQUAL_OP);
-        TOKEN_MAP .put(">=", TokenType.GREATERTHAN_OR_EQUAL_OP);
+        TOKEN_MAP.put(">=", TokenType.GREATERTHAN_OR_EQUAL_OP);
+        // Binding Operator
         TOKEN_MAP.put("@", TokenType.BIND_OP);
         // Delimiters
         TOKEN_MAP.put("(", TokenType.LPARENTHESIS_DLM);
@@ -144,121 +150,53 @@ public class TenorLexer {
         TOKEN_MAP.put(":", TokenType.COLON_DLM);
         TOKEN_MAP.put(".", TokenType.DOT_DLM);
         TOKEN_MAP.put(";", TokenType.SEMICOLON_DLM);
-        TOKEN_MAP.put("\"", TokenType.QUOTE_DLM);
-        TOKEN_MAP.put("'", TokenType.QUOTE_DLM);
 
-        // ISO Currency Codes
-        String[] currencies = { "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN", "BHD",
-                                "BIF", "BMD", "BND", "BOB", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY",
-                                "COP", "CRC", "CUP", "CVE", "CZK", "DJF", "DKK", "DOP", "DZD", "EGP", "ERN", "ETB", "EUR", "FJD", "FKP",
-                                "GBP", "GEL", "GHS", "GIP", "GMD", "GNF", "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR",
-                                "IQD", "IRR", "ISK", "JMD", "JOD", "JPY", "KES", "KGS", "KHR", "KMF", "KPW", "KRW", "KWD", "KYD", "KZT",
-                                "LAK", "LBP", "LKR", "LRD", "LSL", "LYD", "MAD", "MDL", "MGA", "MKD", "MMK", "MNT", "MOP", "MRU", "MUR",
-                                "MVR", "MWK", "MXN", "MYR", "MZN", "NAD", "NGN", "NIO", "NOK", "NPR", "NZD", "OMR", "PAB", "PEN", "PGK",
-                                "PHP", "PKR", "PLN", "PYG", "QAR", "RON", "RSD", "RUB", "RWF", "SAR", "SBD", "SCR", "SDG", "SEK", "SGD",
-                                "SHP", "SLL", "SOS", "SRD", "SSP", "STN", "SYP", "SZL", "THB", "TJS", "TMT", "TND", "TOP", "TRY", "TTD",
-                                "TWD", "TZS", "UAH", "UGX", "USD", "UYU", "UZS", "VES", "VND", "VUV", "WST", "XAF", "XCD", "XOF", "XPF",
-                                "YER", "ZAR", "ZMW", "ZWL" };
-        
+        // ISO 4217 Currency Codes
+        String[] currencies = {
+            "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN", "BHD",
+            "BIF", "BMD", "BND", "BOB", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY",
+            "COP", "CRC", "CUP", "CVE", "CZK", "DJF", "DKK", "DOP", "DZD", "EGP", "ERN", "ETB", "EUR", "FJD", "FKP",
+            "GBP", "GEL", "GHS", "GIP", "GMD", "GNF", "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR",
+            "IQD", "IRR", "ISK", "JMD", "JOD", "JPY", "KES", "KGS", "KHR", "KMF", "KPW", "KRW", "KWD", "KYD", "KZT",
+            "LAK", "LBP", "LKR", "LRD", "LSL", "LYD", "MAD", "MDL", "MGA", "MKD", "MMK", "MNT", "MOP", "MRU", "MUR",
+            "MVR", "MWK", "MXN", "MYR", "MZN", "NAD", "NGN", "NIO", "NOK", "NPR", "NZD", "OMR", "PAB", "PEN", "PGK",
+            "PHP", "PKR", "PLN", "PYG", "QAR", "RON", "RSD", "RUB", "RWF", "SAR", "SBD", "SCR", "SDG", "SEK", "SGD",
+            "SHP", "SLL", "SOS", "SRD", "SSP", "STN", "SYP", "SZL", "THB", "TJS", "TMT", "TND", "TOP", "TRY", "TTD",
+            "TWD", "TZS", "UAH", "UGX", "USD", "UYU", "UZS", "VES", "VND", "VUV", "WST", "XAF", "XCD", "XOF", "XPF",
+            "YER", "ZAR", "ZMW", "ZWL"
+        };
+
         for (String c : currencies) {
             TOKEN_MAP.put(c, TokenType.CURRENCY_LITERAL);
         }
     }
 
     public static TokenType getTokenType(Lexeme lexeme) {
-        if (lexeme == null) return TokenType. INVALID_TOKEN;
-        if ("ERROR".equals(lexeme.type)) return TokenType.INVALID_TOKEN;
-        if ("INDENT".equals(lexeme.type)) return TokenType.INDENT_DLM;
-        if ("DEDENT".equals(lexeme.type)) return TokenType.DEDENT_DLM;
-        if ("NEWLINE".equals(lexeme.type)) return TokenType.NEWLINE_DLM;
-        if ("WILDCARD".equals(lexeme.type)) return TokenType.WILDCARD;
-        if ("DURATION".equals(lexeme.type)) return TokenType.DURATION_LITERAL;
-        if ("INT".equals(lexeme.type)) return TokenType.INT_LITERAL;
-        if ("FLOAT".equals(lexeme.type)) return TokenType.FLOAT_LITERAL;
-        if ("STRING".equals(lexeme.type)) return TokenType.STRING_LITERAL;
-        if ("FSTRING_PREFIX".equals(lexeme.type)) return TokenType.F_KW;
-        if ("DLM".equals(lexeme.type)) return TokenType.QUOTE_DLM;
-
-        return getTokenType(lexeme.text);
-    }
-
-    public static TokenType getTokenType(String lexeme) {
-        if (lexeme == null || lexeme.isEmpty()) return TokenType.INVALID_TOKEN;
-
-        if (lexeme.charAt(0) == '#') return TokenType.COMMENT;
-        
-        TokenType match = TOKEN_MAP.get(lexeme);
-        if (match != null) return match;
-
-        if (isStringLiteral(lexeme)) return TokenType.STRING_LITERAL;
-        if (isIdentifier(lexeme)) return TokenType.IDENTIFIER;
-        if (isInteger(lexeme)) return TokenType.INT_LITERAL;
-        if (isFloat(lexeme)) return TokenType.FLOAT_LITERAL;
-
-        return TokenType. INVALID_TOKEN;
-    }
-
-    private static boolean isIdentifier(String str) {
-        if (str == null || str.isEmpty()) return false;
-        
-        char first = str.charAt(0);
-        if (first != '_' && !Character.isLetter(first)) return false;
-
-        for (int i = 1; i < str.length(); i++) {
-            char c = str.charAt(i);
-            if (!Character.isLetterOrDigit(c) && c != '_') return false;
+        if (lexeme == null || lexeme.type == null || lexeme.text == null || lexeme.text.isEmpty()) {
+            return TokenType.INVALID_TOKEN;
         }
-        return true;
-    }
 
-    private static boolean isInteger(String str) {
-        if (str == null || str.isEmpty() || !Character.isDigit(str.charAt(0))) return false;
-        
-        boolean prevUnderscore = false;
-        for (int i = 0; i < str.length(); i++) {
-            char c = str.charAt(i);
-            if (Character.isDigit(c)) {
-                prevUnderscore = false;
-            } else if (c == '_' && !prevUnderscore) {
-                prevUnderscore = true;
-            } else {
-                return false;
-            }
+        switch (lexeme.type) {
+            case "COMMENT":
+                return TokenType.COMMENT;
+            case "WILDCARD":
+                return TokenType.WILDCARD;
+            case "INT":
+                return TokenType.INT_LITERAL;
+            case "FLOAT":
+                return TokenType.FLOAT_LITERAL;
+            case "STRING":
+                return TokenType.STRING_LITERAL;
+            case "FSTRING_PREFIX":
+                return TokenType.F_KW;
+            case "DLM":
+                return TokenType.QUOTE_DLM;
+            case "WORD":
+                return TOKEN_MAP.getOrDefault(lexeme.text, TokenType.IDENTIFIER);
+            case "OPERATOR":
+                return TOKEN_MAP.getOrDefault(lexeme.text, TokenType.INVALID_TOKEN);
+            default:
+                return TokenType.INVALID_TOKEN;
         }
-        return !prevUnderscore;
-    }
-
-    private static boolean isFloat(String str) {
-        if (str == null || str.length() < 3 || !Character.isDigit(str.charAt(0))) return false;
-        
-        boolean hasDecimal = false;
-        boolean prevUnderscore = false;
-        
-        for (int i = 0; i < str.length(); i++) {
-            char c = str.charAt(i);
-            if (c == '.') {
-                if (hasDecimal || prevUnderscore || i == str.length() - 1) return false;
-                hasDecimal = true;
-            } else if (Character.isDigit(c)) {
-                prevUnderscore = false;
-            } else if (c == '_' && !prevUnderscore) {
-                prevUnderscore = true;
-            } else {
-                return false;
-            }
-        } 
-        return hasDecimal && !prevUnderscore;
-    }
-
-    private static boolean isStringLiteral(String str) {
-        if (str == null) return false;
-        if (str.length() >= 3 && (str.charAt(0) == 'f' || str.charAt(0) == 'F')) {
-            str = str.substring(1);
-        }
-        if (str.length() < 2) return false;
-        
-        char first = str.charAt(0);
-        char last = str.charAt(str.length() - 1);
-        return (first == '\"' && last == '\"') || (first == '\'' && last == '\'');
     }
 }
