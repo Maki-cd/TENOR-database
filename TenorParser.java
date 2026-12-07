@@ -107,6 +107,14 @@ public class TenorParser {
             case IDENTIFIER:
                 if (isAssignmentOperator(peekNext().type)) {
                     parseAssignmentOrInputStatement();
+                } else if (peekNext().type == TenorLexer.TokenType.COLON_DLM) {
+                    advance();
+                    advance();
+                    parseDataType();
+                    if (match(TenorLexer.TokenType.ASSIGN_OP)) {
+                        parseExpression();
+                        parseSourceBinding();
+                    }
                 } else {
                     parseExpression();
                 }
@@ -238,6 +246,7 @@ public class TenorParser {
         }
 
         parseExpression();
+        parseSourceBinding();
     }
 
     private void parseInputCall() {
@@ -265,10 +274,7 @@ public class TenorParser {
         }
         consume(TenorLexer.TokenType.RPARENTHESIS_DLM, "Expected ')' after parameters.");
 
-        // Optional return type: -> TYPE
-        if (check(TenorLexer.TokenType.MINUS_OP) && peekNext().type == TenorLexer.TokenType.GREATER_THAN_OP) {
-            advance();
-            advance();
+        if (match(TenorLexer.TokenType.ARROW_OP)) {
             parseDataType();
         }
 
@@ -367,16 +373,46 @@ public class TenorParser {
     private void parseLetStatement() {
         consume(TenorLexer.TokenType.LET_RW, "Expected 'let'.");
         consume(TenorLexer.TokenType.IDENTIFIER, "Expected variable name after 'let'.");
+        
         if (match(TenorLexer.TokenType.COLON_DLM)) {
-            parseDataType();
+            if (isDataType(peek().type)) {
+                advance();
+            } else if (check(TenorLexer.TokenType.IDENTIFIER)) {
+                advance();
+
+                if (check(TenorLexer.TokenType.LINK_RW) || peek().text.equalsIgnoreCase("link")) {
+                    advance();
+                    
+                    if (check(TenorLexer.TokenType.FROM_KW) || peek().text.equalsIgnoreCase("from")) {
+                        advance();
+                    } else {
+                        throw error(peek(), "Expected 'from' in link instantiation.");
+                    }
+                    
+                    consume(TenorLexer.TokenType.IDENTIFIER, "Expected source entity identifier after 'from'.");
+                    
+                    if (peek().text.equalsIgnoreCase("to")) {
+                        advance();
+                    } else {
+                        throw error(peek(), "Expected 'to' in link instantiation.");
+                    }
+                    
+                    consume(TenorLexer.TokenType.IDENTIFIER, "Expected target entity identifier after 'to'.");
+                }
+            } else {
+                throw error(peek(), "Expected data type or link identifier after ':'.");
+            }
         }
         consume(TenorLexer.TokenType.ASSIGN_OP, "Expected '=' in let declaration.");
         parseExpression();
+        parseSourceBinding();
     }
 
     private void parseEntityOrLinkDeclaration() {
         Token header = advance(); // ENTITY_RW or LINK_RW
         Token name = consume(TenorLexer.TokenType.IDENTIFIER, "Expected entity/link name.");
+
+        consume(TenorLexer.TokenType.COLON_DLM, "Expected ':' after entity/link name.");
 
         if (isAtEnd() || peek().line <= name.line || peek().column <= header.column) {
             throw error(peek(), "Expected indented fields for entity/link.");
@@ -387,6 +423,10 @@ public class TenorParser {
             consume(TenorLexer.TokenType.IDENTIFIER, "Expected field name.");
             consume(TenorLexer.TokenType.COLON_DLM, "Expected ':' after field name.");
             parseDataType();
+
+            if (match(TenorLexer.TokenType.ASSIGN_OP)) {
+                parseExpression();
+            }
         }
     }
 
@@ -395,6 +435,19 @@ public class TenorParser {
         consume(TenorLexer.TokenType.POLICY_RW, "Expected 'policy' after '@'.");
         consume(TenorLexer.TokenType.COLON_DLM, "Expected ':' after '@policy'.");
         parseStringLiteral();
+    }
+
+    private void parseSourceBinding() {
+        if (check(TenorLexer.TokenType.BIND_OP)) {
+            Token next = peekNext();
+            if (next.text.equalsIgnoreCase("source")) {
+                advance();
+                advance();
+                consume(TenorLexer.TokenType.LPARENTHESIS_DLM, "Expected '(' after '@source'.");
+                parseStringLiteral();
+                consume(TenorLexer.TokenType.RPARENTHESIS_DLM, "Expected ')' after source name.");
+            }
+        }
     }
 
     // =========================================================================
@@ -461,8 +514,7 @@ public class TenorParser {
     private void parseAdditive() {
         parseMultiplicative();
         while (match(
-            TenorLexer.TokenType.PLUS_OP, TenorLexer.TokenType.MINUS_OP,
-            TenorLexer.TokenType.BPS_OP, TenorLexer.TokenType.STEPUP_OP, TenorLexer.TokenType.STEPDOWN_OP
+            TenorLexer.TokenType.PLUS_OP, TenorLexer.TokenType.MINUS_OP, TenorLexer.TokenType.STEPUP_OP, TenorLexer.TokenType.STEPDOWN_OP
         )) {
             parseMultiplicative();
         }
@@ -472,7 +524,7 @@ public class TenorParser {
         parsePower();
         while (match(
             TenorLexer.TokenType.MULTIPLY_OP, TenorLexer.TokenType.DIVIDE_OP,
-            TenorLexer.TokenType.FLRDIV_OP, TenorLexer.TokenType.MODULO_OP
+            TenorLexer.TokenType.FLRDIV_OP, TenorLexer.TokenType.MODULO_OP, TenorLexer.TokenType.BPS_OP
         )) {
             parsePower();
         }
@@ -483,6 +535,14 @@ public class TenorParser {
         if (match(TenorLexer.TokenType.POWER_OP)) {
             parsePower();
         }
+    }
+
+    private void parseArgument() {
+        if (check(TenorLexer.TokenType.IDENTIFIER) && peekNext().type == TenorLexer.TokenType.ASSIGN_OP) {
+            advance();
+            advance(); 
+        }
+        parseExpression();
     }
 
     private void parseUnary() {
@@ -498,10 +558,12 @@ public class TenorParser {
 
     private void parsePrimary() {
         // Numbers, Money literals (e.g., 100_000 PHP), and Durations (e.g., 5y)
-        if (match(TenorLexer.TokenType.INT_LITERAL, TenorLexer.TokenType.FLOAT_LITERAL)) {
+        if (match(TenorLexer.TokenType.INT_LITERAL, TenorLexer.TokenType.FLOAT_LITERAL, TenorLexer.TokenType.DURATION_LITERAL, TenorLexer.TokenType.DATE_LITERAL)) {
             Token num = tokens.get(current - 1);
-            if (!isAtEnd() && peek().line == num.line && check(TenorLexer.TokenType.CURRENCY_LITERAL)) {
-                advance();
+            if (!isAtEnd() && peek().line == num.line) {
+                if (check(TenorLexer.TokenType.CURRENCY_LITERAL) || check(TenorLexer.TokenType.IDENTIFIER)) {
+                    advance();
+                }
             }
             return;
         }
@@ -526,9 +588,9 @@ public class TenorParser {
                     }
                 } else if (match(TenorLexer.TokenType.LPARENTHESIS_DLM)) {
                     if (!check(TenorLexer.TokenType.RPARENTHESIS_DLM)) {
-                        parseExpression();
+                        parseArgument();
                         while (match(TenorLexer.TokenType.COMMA_DLM)) {
-                            parseExpression();
+                            parseArgument();
                         }
                     }
                     consume(TenorLexer.TokenType.RPARENTHESIS_DLM, "Expected ')' after arguments.");
@@ -648,7 +710,7 @@ public class TenorParser {
     }
 
     private SyntaxException error(Token token, String message) {
-        return new SyntaxException("Syntax Error at Line " + token.line + ", Col " + token.column + ": " + message);
+        return new SyntaxException("Syntax Error at Line " + token.line + ", Col " + token.column + "(at '" + token.text + "'):" + message);
     }
 
     private void synchronize() {

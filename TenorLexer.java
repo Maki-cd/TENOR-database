@@ -6,8 +6,9 @@ public class TenorLexer {
         // Data Types
         INT_DT, FLOAT_DT, BOOL_DT, STRING_DT, LIST_DT, DICT_DT, MONEY_DT, DURATION_DT, DATE_DT,
         // Assignment Operators
-        ASSIGN_OP, ADD_ASSIGN_OP, SUB_ASSIGN_OP, MUL_ASSIGN_OP, DIV_ASSIGN_OP, FLRDIV_ASSIGN_OP, MOD_ASSIGN_OP, EXP_ASSIGN_OP, UNION_ASSIGN_OP, STEPUP_ASSIGN_OP,
-        STEPDOWN_ASSIGN_OP, BPS_ASSIGN_OP, DSHIFTLEFT_ASSIGN_OP, DSHIFTRIGHT_ASSIGN_OP,
+        ASSIGN_OP, ADD_ASSIGN_OP, SUB_ASSIGN_OP, MUL_ASSIGN_OP, DIV_ASSIGN_OP, FLRDIV_ASSIGN_OP, MOD_ASSIGN_OP,
+        EXP_ASSIGN_OP, UNION_ASSIGN_OP, STEPUP_ASSIGN_OP, STEPDOWN_ASSIGN_OP, BPS_ASSIGN_OP, DSHIFTLEFT_ASSIGN_OP,
+        DSHIFTRIGHT_ASSIGN_OP, ARROW_OP,
         // Arithmetic Operators
         PLUS_OP, MINUS_OP, MULTIPLY_OP, DIVIDE_OP, FLRDIV_OP, MODULO_OP, POWER_OP, BPS_OP, STEPUP_OP, STEPDOWN_OP,
         // Temporal Operators
@@ -21,19 +22,20 @@ public class TenorLexer {
         // Binding Operator
         BIND_OP,
         // Keywords and Currency
-        MATCH_KW, CASE_KW, FROM_KW, TO_KW, F_KW, CURRENCY_LITERAL,
+        MATCH_KW, CASE_KW, FROM_KW, TO_KW, F_KW, NONE_KW, CURRENCY_LITERAL,
         // Reserved Words
-        ENTITY_RW, LINK_RW, DEF_RW, LET_RW, IF_RW, ELIF_RW, ELSE_RW, FOR_RW, IN_RW, WHILE_RW, RETURN_RW, POLICY_RW, MANIFEST_RW, SOURCE_RW, TRACE_RW, TRY_RW, EXCEPT_RW,
-        FINALLY_RW, RAISE_RW, BREAK_RW, CONTINUE_RW, PASS_RW, WITH_RW, YIELD_RW, LAMBDA_RW, IMPORT_RW, AS_RW, DEL_RW, ASSERT_RW, GLOBAL_RW, NONLOCAL_RW, VALIDATE_RW,
-        OUTGOING_LINKS_RW, INCOMING_LINKS_RW, PRINT_RW, INPUT_RW,
+        ENTITY_RW, LINK_RW, DEF_RW, LET_RW, IF_RW, ELIF_RW, ELSE_RW, FOR_RW, IN_RW, WHILE_RW, RETURN_RW, POLICY_RW, MANIFEST_RW,
+        SOURCE_RW, TRACE_RW, TRY_RW, EXCEPT_RW, FINALLY_RW, RAISE_RW, BREAK_RW, CONTINUE_RW, PASS_RW, VALIDATE_RW,
+        OUTGOING_LINKS_RW, INCOMING_LINKS_RW, PRINT_RW, INPUT_RW, AS_RW, IMPORT_RW,
         // Delimiters
-        LPARENTHESIS_DLM, RPARENTHESIS_DLM, LBRACKET_DLM, RBRACKET_DLM, LBRACE_DLM, RBRACE_DLM, COMMA_DLM, COLON_DLM, SEMICOLON_DLM, DOT_DLM, QUOTATION_DLM,
+        LPARENTHESIS_DLM, RPARENTHESIS_DLM, LBRACKET_DLM, RBRACKET_DLM, LBRACE_DLM, RBRACE_DLM, COMMA_DLM, COLON_DLM,
+        SEMICOLON_DLM, DOT_DLM, QUOTATION_DLM,
         // Literals and Identifiers
-        IDENTIFIER, INT_LITERAL, FLOAT_LITERAL, BOOL_LITERAL, STRING_LITERAL,
+        IDENTIFIER, INT_LITERAL, FLOAT_LITERAL, BOOL_LITERAL, STRING_LITERAL, DURATION_LITERAL, DATE_LITERAL,
         // Special Tokens
         COMMENT, WILDCARD, INVALID_TOKEN
     }
-
+    
     private static final Map<String, TokenType> TOKEN_MAP = new HashMap<>();
 
     static {
@@ -74,25 +76,20 @@ public class TenorLexer {
         TOKEN_MAP.put("break", TokenType.BREAK_RW);
         TOKEN_MAP.put("continue", TokenType.CONTINUE_RW);
         TOKEN_MAP.put("pass", TokenType.PASS_RW);
-        TOKEN_MAP.put("with", TokenType.WITH_RW);
-        TOKEN_MAP.put("yield", TokenType.YIELD_RW);
-        TOKEN_MAP.put("lambda", TokenType.LAMBDA_RW);
         TOKEN_MAP.put("import", TokenType.IMPORT_RW);
         TOKEN_MAP.put("as", TokenType.AS_RW);
-        TOKEN_MAP.put("del", TokenType.DEL_RW);
-        TOKEN_MAP.put("assert", TokenType.ASSERT_RW);
-        TOKEN_MAP.put("global", TokenType.GLOBAL_RW);
-        TOKEN_MAP.put("nonlocal", TokenType.NONLOCAL_RW);
         TOKEN_MAP.put("validate", TokenType.VALIDATE_RW);
         TOKEN_MAP.put("outgoing_links", TokenType.OUTGOING_LINKS_RW);
         TOKEN_MAP.put("incoming_links", TokenType.INCOMING_LINKS_RW);
         TOKEN_MAP.put("print", TokenType.PRINT_RW);
         TOKEN_MAP.put("input", TokenType.INPUT_RW);
-        // Boolean Literals
+        // Boolean and Null Literals
         TOKEN_MAP.put("True", TokenType.BOOL_LITERAL);
         TOKEN_MAP.put("False", TokenType.BOOL_LITERAL);
         TOKEN_MAP.put("true", TokenType.BOOL_LITERAL);
         TOKEN_MAP.put("false", TokenType.BOOL_LITERAL);
+        TOKEN_MAP.put("None", TokenType.NONE_KW);
+        TOKEN_MAP.put("none", TokenType.NONE_KW);
         // Keywords
         TOKEN_MAP.put("match", TokenType.MATCH_KW);
         TOKEN_MAP.put("case", TokenType.CASE_KW);
@@ -113,29 +110,30 @@ public class TenorLexer {
         TOKEN_MAP.put("|=", TokenType.UNION_ASSIGN_OP);
         TOKEN_MAP.put("<<=", TokenType.DSHIFTLEFT_ASSIGN_OP);
         TOKEN_MAP.put(">>=", TokenType.DSHIFTRIGHT_ASSIGN_OP);
+        TOKEN_MAP.put("->", TokenType.ARROW_OP);
         // Arithmetic Operators
         TOKEN_MAP.put("+", TokenType.PLUS_OP);
-        TOKEN_MAP.put("-", TokenType.MINUS_OP);
-        TOKEN_MAP.put("*", TokenType.MULTIPLY_OP);
-        TOKEN_MAP.put("/", TokenType.DIVIDE_OP);
-        TOKEN_MAP.put("//", TokenType.FLRDIV_OP);
+        TOKEN_MAP.put("-", TokenType.MINUS_OP); 
+        TOKEN_MAP.put("*", TokenType.MULTIPLY_OP); 
+        TOKEN_MAP.put("/", TokenType.DIVIDE_OP); 
+        TOKEN_MAP.put("//", TokenType.FLRDIV_OP); 
         TOKEN_MAP.put("%", TokenType.MODULO_OP);
-        TOKEN_MAP.put("**", TokenType.POWER_OP);
-        TOKEN_MAP.put("&", TokenType.BPS_OP);
-        TOKEN_MAP.put("^", TokenType.STEPUP_OP);
+        TOKEN_MAP.put("**", TokenType.POWER_OP); 
+        TOKEN_MAP.put("&", TokenType.BPS_OP); 
+        TOKEN_MAP.put("^", TokenType.STEPUP_OP); 
         TOKEN_MAP.put("~", TokenType.STEPDOWN_OP);
-        // Unary Operators
-        TOKEN_MAP.put("++", TokenType.INCREMENT_OP);
+        // Unary Operators 
+        TOKEN_MAP.put("++", TokenType.INCREMENT_OP); 
         TOKEN_MAP.put("--", TokenType.DECREMENT_OP);
         // Temporal Operators
         TOKEN_MAP.put("<<", TokenType.DSHIFTLEFT_OP);
         TOKEN_MAP.put(">>", TokenType.DSHIFTRIGHT_OP);
         // Relational Operators
-        TOKEN_MAP.put("==", TokenType.EQUALS_OP);
-        TOKEN_MAP.put("!=", TokenType.NOT_EQUALS_OP);
-        TOKEN_MAP.put("<", TokenType.LESS_THAN_OP);
-        TOKEN_MAP.put(">", TokenType.GREATER_THAN_OP);
-        TOKEN_MAP.put("<=", TokenType.LESSTHAN_OR_EQUAL_OP);
+        TOKEN_MAP.put("==", TokenType.EQUALS_OP); 
+        TOKEN_MAP.put("!=", TokenType.NOT_EQUALS_OP); 
+        TOKEN_MAP.put("<", TokenType.LESS_THAN_OP); 
+        TOKEN_MAP.put(">", TokenType.GREATER_THAN_OP); 
+        TOKEN_MAP.put("<=", TokenType.LESSTHAN_OR_EQUAL_OP); 
         TOKEN_MAP.put(">=", TokenType.GREATERTHAN_OR_EQUAL_OP);
         // Binding Operator
         TOKEN_MAP.put("@", TokenType.BIND_OP);
@@ -150,32 +148,27 @@ public class TenorLexer {
         TOKEN_MAP.put(":", TokenType.COLON_DLM);
         TOKEN_MAP.put(".", TokenType.DOT_DLM);
         TOKEN_MAP.put(";", TokenType.SEMICOLON_DLM);
-
         // ISO 4217 Currency Codes
-        String[] currencies = {
-            "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN", "BHD",
-            "BIF", "BMD", "BND", "BOB", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY",
-            "COP", "CRC", "CUP", "CVE", "CZK", "DJF", "DKK", "DOP", "DZD", "EGP", "ERN", "ETB", "EUR", "FJD", "FKP",
-            "GBP", "GEL", "GHS", "GIP", "GMD", "GNF", "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR",
-            "IQD", "IRR", "ISK", "JMD", "JOD", "JPY", "KES", "KGS", "KHR", "KMF", "KPW", "KRW", "KWD", "KYD", "KZT",
-            "LAK", "LBP", "LKR", "LRD", "LSL", "LYD", "MAD", "MDL", "MGA", "MKD", "MMK", "MNT", "MOP", "MRU", "MUR",
-            "MVR", "MWK", "MXN", "MYR", "MZN", "NAD", "NGN", "NIO", "NOK", "NPR", "NZD", "OMR", "PAB", "PEN", "PGK",
-            "PHP", "PKR", "PLN", "PYG", "QAR", "RON", "RSD", "RUB", "RWF", "SAR", "SBD", "SCR", "SDG", "SEK", "SGD",
-            "SHP", "SLL", "SOS", "SRD", "SSP", "STN", "SYP", "SZL", "THB", "TJS", "TMT", "TND", "TOP", "TRY", "TTD",
-            "TWD", "TZS", "UAH", "UGX", "USD", "UYU", "UZS", "VES", "VND", "VUV", "WST", "XAF", "XCD", "XOF", "XPF",
-            "YER", "ZAR", "ZMW", "ZWL"
-        };
-
+        String[] currencies = { "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN",
+        "BHD", "BIF", "BMD", "BND", "BOB", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY", "COP",
+        "CRC", "CUP", "CVE", "CZK", "DJF", "DKK", "DOP", "DZD", "EGP", "ERN", "ETB", "EUR", "FJD", "FKP", "GBP", "GEL", "GHS",
+        "GIP", "GMD", "GNF", "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR", "IQD", "IRR", "ISK", "JMD", "JOD",
+        "JPY", "KES", "KGS", "KHR", "KMF", "KPW", "KRW", "KWD", "KYD", "KZT", "LAK", "LBP", "LKR", "LRD", "LSL", "LYD", "MAD",
+        "MDL", "MGA", "MKD", "MMK", "MNT", "MOP", "MRU", "MUR", "MVR", "MWK", "MXN", "MYR", "MZN", "NAD", "NGN", "NIO", "NOK",
+        "NPR", "NZD", "OMR", "PAB", "PEN", "PGK", "PHP", "PKR", "PLN", "PYG", "QAR", "RON", "RSD", "RUB", "RWF", "SAR", "SBD",
+        "SCR", "SDG", "SEK", "SGD", "SHP", "SLL", "SOS", "SRD", "SSP", "STN", "SYP", "SZL", "THB", "TJS", "TMT", "TND", "TOP",
+        "TRY", "TTD", "TWD", "TZS", "UAH", "UGX", "USD", "UYU", "UZS", "VES", "VND", "VUV", "WST", "XAF", "XCD", "XOF", "XPF",
+        "YER", "ZAR", "ZMW", "ZWL", "VED", "XCG", "ZWG", "SLE", "SVC", "CHE", "CHW" };
+        
         for (String c : currencies) {
             TOKEN_MAP.put(c, TokenType.CURRENCY_LITERAL);
         }
     }
 
-    public static TokenType getTokenType(Lexeme lexeme) {
+public static TokenType getTokenType(Lexeme lexeme) {
         if (lexeme == null || lexeme.type == null || lexeme.text == null || lexeme.text.isEmpty()) {
             return TokenType.INVALID_TOKEN;
         }
-
         switch (lexeme.type) {
             case "COMMENT":
                 return TokenType.COMMENT;
@@ -187,16 +180,20 @@ public class TenorLexer {
                 return TokenType.FLOAT_LITERAL;
             case "STRING":
                 return TokenType.STRING_LITERAL;
+            case "DURATION":
+                return TokenType.DURATION_LITERAL;
+            case "DATE":
+                return TokenType.DATE_LITERAL;
             case "FSTRING_PREFIX":
                 return TokenType.F_KW;
             case "DLM":
-                return TokenType.QUOTATION_DLM;
+                return TOKEN_MAP.getOrDefault(lexeme.text, TokenType.QUOTATION_DLM);
             case "WORD":
                 return TOKEN_MAP.getOrDefault(lexeme.text, TokenType.IDENTIFIER);
             case "OPERATOR":
                 return TOKEN_MAP.getOrDefault(lexeme.text, TokenType.INVALID_TOKEN);
             default:
-                return TokenType.INVALID_TOKEN;
+                return TOKEN_MAP.getOrDefault(lexeme.text, TokenType.INVALID_TOKEN);
         }
     }
 }
