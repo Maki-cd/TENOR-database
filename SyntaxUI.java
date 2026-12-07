@@ -8,13 +8,17 @@ import javax.swing.border.*;
 import javax.swing.filechooser.*;
 import javax.swing.table.*;
 
-public class LexicalUI extends JFrame {
+public class SyntaxUI extends JFrame {
     private final JTextArea inputArea;
+    private final JTextArea syntaxOutputArea;
+    private final JLabel statusLabel;
     private final DefaultTableModel tableModel;
     private final SymbolTable symbolTable;
 
     private static final Color COLOR_BG_YELLOW = new Color(0xFF, 0xF2, 0xC6);
     private static final Color COLOR_GREEN = new Color(0x8D, 0xBC, 0x72);
+    private static final Color COLOR_PASS_DARK = new Color(0x2E, 0x7D, 0x32);
+    private static final Color COLOR_ERROR_RED = new Color(0xC6, 0x28, 0x28);
     private static final Color COLOR_LOAD_YELLOW = new Color(0xFF, 0xE4, 0x8A);
     private static final Color COLOR_CLEAR_RED = new Color(0xFF, 0x9B, 0x94);
     private static final Color COLOR_TEXT_DARK = new Color(60, 60, 60);
@@ -24,15 +28,16 @@ public class LexicalUI extends JFrame {
 
     private static final String PLACEHOLDER_TEXT = "Type a TENOR block of code here or load a .tnr file.";
 
-    public LexicalUI() {
+    public SyntaxUI() {
         symbolTable = new SymbolTable();
-        setTitle("TENOR Lexical Analyzer");
+        setTitle("TENOR Syntax Analyzer");
         setSize(1300, 780);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(15, 15));
         getContentPane().setBackground(COLOR_BG_YELLOW);
 
+        // --- Header ---
         JPanel headerPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 20));
         headerPanel.setBackground(COLOR_BG_YELLOW);
         headerPanel.setBorder(new EmptyBorder(5, 10, 5, 10));
@@ -49,7 +54,7 @@ public class LexicalUI extends JFrame {
             logoLabel.setForeground(COLOR_GREEN);
         }
 
-        JLabel titleLabel = new JLabel("TENOR Lexical Analyzer");
+        JLabel titleLabel = new JLabel("TENOR Syntax Analyzer");
         titleLabel.setFont(new Font(FONT_FAMILY, Font.BOLD, 36));
         titleLabel.setForeground(COLOR_GREEN);
 
@@ -57,10 +62,12 @@ public class LexicalUI extends JFrame {
         headerPanel.add(titleLabel);
         add(headerPanel, BorderLayout.NORTH);
 
+        // --- Center Split ---
         JPanel centerPanel = new JPanel(new GridLayout(1, 2, 20, 0));
         centerPanel.setBackground(COLOR_BG_YELLOW);
         centerPanel.setBorder(new EmptyBorder(0, 20, 0, 20));
 
+        // Left: Source Code Input
         inputArea = new JTextArea(15, 30) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -82,30 +89,52 @@ public class LexicalUI extends JFrame {
 
         inputArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
         inputArea.setTabSize(4);
-        inputArea.setLineWrap(true);
-        inputArea.setWrapStyleWord(true);
+        inputArea.setLineWrap(false);
         inputArea.setBackground(Color.WHITE);
         inputArea.setForeground(COLOR_TEXT_DARK);
         inputArea.setCaretColor(COLOR_TEXT_DARK);
         inputArea.addFocusListener(new FocusAdapter() {
             @Override
-            public void focusGained(FocusEvent e) {
-                inputArea.repaint();
-            }
-
+            public void focusGained(FocusEvent e) { inputArea.repaint(); }
             @Override
-            public void focusLost(FocusEvent e) {
-                inputArea.repaint();
-            }
+            public void focusLost(FocusEvent e) { inputArea.repaint(); }
         });
 
         JScrollPane inputScroll = new JScrollPane(inputArea);
         inputScroll.setBorder(BorderFactory.createEmptyBorder());
         inputScroll.getViewport().setBackground(Color.WHITE);
-
         JPanel sourceWrapper = createSectionPanel("SOURCE CODE", inputScroll);
 
-        String[] columnNames = {"Line and Column Number", "Lexemes", "Tokens"};
+        // Right: Stacked Syntax Result (Top) + Token Table (Bottom)
+        JPanel rightPanel = new JPanel(new GridLayout(2, 1, 0, 15));
+        rightPanel.setBackground(COLOR_BG_YELLOW);
+
+        // Top-Right: Syntax Analysis Result
+        JPanel resultInner = new JPanel(new BorderLayout(0, 8));
+        resultInner.setBackground(Color.WHITE);
+
+        statusLabel = new JLabel("Status: Ready");
+        statusLabel.setFont(new Font(FONT_FAMILY, Font.BOLD, 14));
+        statusLabel.setForeground(COLOR_TEXT_DARK);
+
+        syntaxOutputArea = new JTextArea();
+        syntaxOutputArea.setEditable(false);
+        syntaxOutputArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        syntaxOutputArea.setLineWrap(true);
+        syntaxOutputArea.setWrapStyleWord(true);
+        syntaxOutputArea.setBackground(COLOR_TABLE_BG);
+        syntaxOutputArea.setForeground(COLOR_TEXT_DARK);
+        syntaxOutputArea.setBorder(new EmptyBorder(8, 8, 8, 8));
+
+        JScrollPane outputScroll = new JScrollPane(syntaxOutputArea);
+        outputScroll.setBorder(BorderFactory.createLineBorder(new Color(220, 225, 220)));
+
+        resultInner.add(statusLabel, BorderLayout.NORTH);
+        resultInner.add(outputScroll, BorderLayout.CENTER);
+        JPanel resultWrapper = createSectionPanel("SYNTAX ANALYSIS RESULT", resultInner);
+
+        // Bottom-Right: Token Stream Table
+        String[] columnNames = {"Line:Col", "Lexemes", "Tokens"};
         tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -115,7 +144,7 @@ public class LexicalUI extends JFrame {
 
         JTable symbolJTable = new JTable(tableModel);
         symbolJTable.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        symbolJTable.setRowHeight(26);
+        symbolJTable.setRowHeight(24);
         symbolJTable.setShowGrid(true);
         symbolJTable.setGridColor(new Color(230, 235, 230));
         symbolJTable.setBackground(COLOR_TABLE_BG);
@@ -130,12 +159,7 @@ public class LexicalUI extends JFrame {
         tableHeader.setDefaultRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(
-                JTable table,
-                Object value,
-                boolean isSelected,
-                boolean hasFocus,
-                int row,
-                int column
+                JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column
             ) {
                 JLabel headerLabel = (JLabel) super.getTableCellRendererComponent(
                     table, value, isSelected, hasFocus, row, column
@@ -153,17 +177,20 @@ public class LexicalUI extends JFrame {
         JScrollPane tableScroll = new JScrollPane(symbolJTable);
         tableScroll.setBorder(BorderFactory.createEmptyBorder());
         tableScroll.getViewport().setBackground(COLOR_TABLE_BG);
+        JPanel tableWrapper = createSectionPanel("TOKEN STREAM (FROM LEXER)", tableScroll);
 
-        JPanel tableWrapper = createSectionPanel("SYMBOL TABLE", tableScroll);
+        rightPanel.add(resultWrapper);
+        rightPanel.add(tableWrapper);
 
         centerPanel.add(sourceWrapper);
-        centerPanel.add(tableWrapper);
+        centerPanel.add(rightPanel);
         add(centerPanel, BorderLayout.CENTER);
 
+        // --- Bottom Buttons ---
         JButton loadFileButton = createStandardButton("LOAD .tnr FILE", COLOR_LOAD_YELLOW, COLOR_TEXT_DARK);
         loadFileButton.addActionListener(e -> loadTnrFile());
 
-        JButton analyzeButton = createStandardButton("ANALYZE", COLOR_GREEN, COLOR_TEXT_DARK);
+        JButton analyzeButton = createStandardButton("ANALYZE SYNTAX", COLOR_GREEN, COLOR_TEXT_DARK);
         analyzeButton.addActionListener(e -> processInput());
 
         JButton clearButton = createStandardButton("CLEAR", COLOR_CLEAR_RED, COLOR_TEXT_DARK);
@@ -171,6 +198,9 @@ public class LexicalUI extends JFrame {
             inputArea.setText("");
             symbolTable.clear();
             tableModel.setRowCount(0);
+            statusLabel.setText("Status: Ready");
+            statusLabel.setForeground(COLOR_TEXT_DARK);
+            syntaxOutputArea.setText("");
         });
 
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 25, 20));
@@ -211,14 +241,9 @@ public class LexicalUI extends JFrame {
 
         button.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseEntered(MouseEvent evt) {
-                button.setBackground(bg.brighter());
-            }
-
+            public void mouseEntered(MouseEvent evt) { button.setBackground(bg.brighter()); }
             @Override
-            public void mouseExited(MouseEvent evt) {
-                button.setBackground(bg);
-            }
+            public void mouseExited(MouseEvent evt) { button.setBackground(bg); }
         });
         return button;
     }
@@ -251,9 +276,13 @@ public class LexicalUI extends JFrame {
         if (rawText == null || rawText.trim().isEmpty()) {
             symbolTable.clear();
             tableModel.setRowCount(0);
+            statusLabel.setText("Status: Ready");
+            statusLabel.setForeground(COLOR_TEXT_DARK);
+            syntaxOutputArea.setText("");
             return;
         }
 
+        // Stage 1: Populate Token Table from InputScanner + TenorLexer
         List<Lexeme> lexemes = InputScanner.scan(rawText);
         symbolTable.generateTable(lexemes);
 
@@ -265,6 +294,39 @@ public class LexicalUI extends JFrame {
                 TenorLexer.getTokenType(lex)
             });
         }
+
+        // Stage 2: Run TenorParser on the tokens
+        try {
+            List<Token> tokens = TenorParser.tokenize(rawText);
+            TenorParser parser = new TenorParser(tokens);
+            boolean valid = parser.parseProgram();
+
+            if (valid) {
+                statusLabel.setText("Status: PASSED");
+                statusLabel.setForeground(COLOR_PASS_DARK);
+                syntaxOutputArea.setForeground(COLOR_PASS_DARK);
+                syntaxOutputArea.setText(
+                    "Syntax Analysis PASSED!\n" +
+                    "Total tokens verified: " + tokens.size() + "\n" +
+                    "0 syntax errors found."
+                );
+            } else {
+                statusLabel.setText("Status: FAILED (" + parser.getErrors().size() + " error(s))");
+                statusLabel.setForeground(COLOR_ERROR_RED);
+                syntaxOutputArea.setForeground(COLOR_ERROR_RED);
+
+                StringBuilder sb = new StringBuilder();
+                for (String err : parser.getErrors()) {
+                    sb.append("• ").append(err).append("\n");
+                }
+                syntaxOutputArea.setText(sb.toString());
+            }
+        } catch (RuntimeException ex) {
+            statusLabel.setText("Status: LEXICAL ERROR");
+            statusLabel.setForeground(COLOR_ERROR_RED);
+            syntaxOutputArea.setForeground(COLOR_ERROR_RED);
+            syntaxOutputArea.setText(ex.getMessage());
+        }
     }
 
     public static void main(String[] args) {
@@ -272,7 +334,6 @@ public class LexicalUI extends JFrame {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
         } catch (Exception ignored) {
         }
-
-        SwingUtilities.invokeLater(() -> new LexicalUI().setVisible(true));
+        SwingUtilities.invokeLater(() -> new SyntaxUI().setVisible(true));
     }
 }
